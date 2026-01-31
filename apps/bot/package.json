@@ -1,0 +1,21 @@
+{
+    "name": "@ks-game/bot",
+    "version": "1.0.0",
+    "scripts": {
+        "dev": "ts-node src/index.ts",
+        "build": "tsc",
+        "start": "node dist/index.js"
+    },
+    "dependencies": {
+        "@ks-game/core": "workspace:*",
+        "@ks-game/db": "workspace:*",
+        "@ks-game/config": "workspace:*",
+        "grammy": "^1.19.2",
+        "dotenv": "^16.3.1"
+    },
+    "devDependencies": {
+        "@types/node": "^20.10.6",
+        "ts-node": "^10.9.2",
+        "typescript": "^5.3.3"
+    }
+}

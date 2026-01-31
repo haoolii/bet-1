@@ -1,0 +1,120 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// 會員
+model Member {
+  telegramId String   @id
+  username   String?
+  status     String   @default("PENDING") // PENDING, APPROVED, BLOCKED
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  
+  wallet       Wallet?
+  transactions Transaction[]
+  bets         Bet[]
+  commissionRecords CommissionRecord[]
+}
+
+// 錢包
+model Wallet {
+  telegramId String @id
+  balance       Float  @default(0)
+  frozenBalance Float  @default(0)
+  updatedAt     DateTime @updatedAt
+  
+  member Member @relation(fields: [telegramId], references: [telegramId], onDelete: Cascade)
+}
+
+// 交易記錄
+model Transaction {
+  id           String   @id @default(cuid())
+  telegramId   String
+  type         String   // ADMIN_ADD, ADMIN_DEDUCT, BET, WIN, LOSE
+  amount       Float
+  balanceAfter Float
+  refId        String?  // gameId or betId
+  note         String?
+  createdAt    DateTime @default(now())
+  
+  member Member @relation(fields: [telegramId], references: [telegramId], onDelete: Cascade)
+  
+  @@index([telegramId])
+  @@index([createdAt])
+}
+
+// 彩池
+model Pool {
+  id              Int      @id @default(1)
+  balance         Float    @default(0)
+  totalCommission Float    @default(0)
+  updatedAt       DateTime @updatedAt
+}
+
+// 遊戲回合
+model GameRound {
+  id          String   @id @default(cuid())
+  status      String   @default("BETTING_OPEN") // BETTING_OPEN, BETTING_CLOSING, BETTING_CLOSED, ROLLING, SETTLING, REST
+  poolAmount  Float
+  dice1       Int?
+  dice2       Int?
+  dice3       Int?
+  sum         Int?
+  startedAt   DateTime @default(now())
+  endedAt     DateTime?
+  
+  bets Bet[]
+  
+  @@index([status])
+  @@index([startedAt])
+}
+
+// 下注
+model Bet {
+  id         String   @id @default(cuid())
+  gameId     String
+  telegramId String
+  betType    String   // 大/小/豹子/和值等
+  amount     Float
+  result     String?  // WIN, LOSE
+  winAmount  Float?
+  createdAt  DateTime @default(now())
+  
+  game   GameRound @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  member Member    @relation(fields: [telegramId], references: [telegramId], onDelete: Cascade)
+  
+  @@index([gameId])
+  @@index([telegramId])
+}
+
+// 系統設定
+model Config {
+  key       String @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// 水錢記錄
+model CommissionRecord {
+  id          String   @id @default(cuid())
+  gameId      String
+  betId       String
+  telegramId  String
+  amount      Float
+  createdAt   DateTime @default(now())
+  
+  member Member @relation(fields: [telegramId], references: [telegramId], onDelete: Cascade)
+
+  @@index([gameId])
+  @@index([telegramId])
+}
+

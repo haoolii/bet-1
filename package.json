@@ -1,0 +1,22 @@
+{
+  "name": "telegram-ks-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Telegram 骰子快三遊戲系統",
+  "scripts": {
+    "dev:bot": "pnpm --filter @ks-game/bot dev",
+    "dev:api": "pnpm --filter @ks-game/api dev",
+    "dev:admin": "pnpm --filter @ks-game/admin dev",
+    "build": "pnpm -r build",
+    "db:generate": "pnpm --filter @ks-game/db generate",
+    "db:migrate": "pnpm --filter @ks-game/db migrate",
+    "db:studio": "pnpm --filter @ks-game/db studio"
+  },
+  "keywords": ["telegram", "bot", "game"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "@types/node": "^20.10.6"
+  }
+}

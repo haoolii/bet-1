@@ -1,0 +1,1 @@
+apps/bot/src/handlers/balance.ts(35,28): error TS2339: Property 'toFixed' does not exist on type '{ balance: number; frozenBalance: number; }'.
