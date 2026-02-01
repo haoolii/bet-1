@@ -9,6 +9,7 @@ export class ConfigService {
             const dbConfig = await prisma.config.findUnique({
                 where: { key },
             });
+            console.log('dbConfigdbConfigdbConfigdbConfig', dbConfig)
 
             if (dbConfig) {
                 return dbConfig.value;

@@ -9,7 +9,8 @@ async function main() {
     const configService = new ConfigService();
     const botToken = await configService.get('botToken');
     const gameGroupId = await configService.get('gameGroupId');
-
+    console.log('botToken', botToken);
+    console.log('gameGroupId', gameGroupId);
     if (!botToken) {
         console.error('❌ 找不到 Bot Token，請在後台設定。');
         process.exit(1);

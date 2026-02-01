@@ -8,6 +8,8 @@ import { gameRoutes } from './routes/games';
 import { poolRoutes } from './routes/pool';
 import { configRoutes } from './routes/config';
 import { betRoutes } from './routes/bets';
+import { sandboxRoutes } from './routes/sandbox';
+import { sandboxMessagesRoutes } from './routes/sandboxMessages';
 import { authMiddleware } from './middleware/auth';
 import { errorHandler } from './middleware/errorHandler';
 
@@ -30,6 +32,8 @@ app.use('/api/games', authMiddleware, gameRoutes);
 app.use('/api/pool', authMiddleware, poolRoutes);
 app.use('/api/config', authMiddleware, configRoutes);
 app.use('/api/bets', authMiddleware, betRoutes);
+app.use('/api/sandbox', authMiddleware, sandboxRoutes);
+app.use('/api/sandbox', sandboxMessagesRoutes); // No auth for bot messages
 
 // Error handler
 app.use(errorHandler);

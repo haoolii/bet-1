@@ -1,9 +1,11 @@
 import { Bot } from 'grammy';
 import { GameStateMachine } from '@ks-game/core';
 import { BetService, SettlementService, ConfigService } from '@ks-game/core';
+import { sandboxMessageService } from '../services/SandboxMessageService';
 
 const betService = new BetService();
 const settlementService = new SettlementService();
+const isSandboxMode = process.env.SANDBOX_MODE === 'true';
 
 export class GameScheduler {
     private bot: Bot;
@@ -204,26 +206,40 @@ export class GameScheduler {
     }
 
     /**
-     * 發送訊息到群組
+     * 發送訊息到群組（支援 Sandbox 模式）
      */
     private async sendToGroup(message: string) {
         try {
-            const gameGroupId = await this.configService.get('gameGroupId');
-            await this.bot.api.sendMessage(gameGroupId, message);
+            if (isSandboxMode) {
+                // Sandbox 模式：發送到 Sandbox App
+                await sandboxMessageService.sendMessage('sandbox_group', message);
+                console.log('[Sandbox] Message sent to sandbox app');
+            } else {
+                // 正常模式：發送到 Telegram
+                const gameGroupId = await this.configService.get('gameGroupId');
+                await this.bot.api.sendMessage(gameGroupId, message);
+            }
         } catch (error) {
             console.error('發送訊息失敗:', error);
         }
     }
 
     /**
-     * 發送 Telegram Dice 並取得結果
+     * 發送 Telegram Dice 並取得結果（支援 Sandbox 模式）
      */
     private async sendDice(): Promise<number> {
         try {
-            const gameGroupId = await this.configService.get('gameGroupId');
-            const message = await this.bot.api.sendDice(gameGroupId, '🎲');
-            // Telegram dice value 是 1-6
-            return message.dice?.value || 1;
+            if (isSandboxMode) {
+                // Sandbox 模式：生成隨機骰子
+                const value = Math.floor(Math.random() * 6) + 1;
+                console.log(`[Sandbox] Generated dice: ${value}`);
+                return value;
+            } else {
+                // 正常模式：使用 Telegram Dice API
+                const gameGroupId = await this.configService.get('gameGroupId');
+                const message = await this.bot.api.sendDice(gameGroupId, '🎲');
+                return message.dice?.value || 1;
+            }
         } catch (error) {
             console.error('發送骰子失敗:', error);
             // 如果失敗，返回隨機值

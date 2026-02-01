@@ -7,12 +7,18 @@
     "dev:bot": "pnpm --filter @ks-game/bot dev",
     "dev:api": "pnpm --filter @ks-game/api dev",
     "dev:admin": "pnpm --filter @ks-game/admin dev",
+    "dev:sandbox": "pnpm --filter @ks-game/sandbox dev",
     "build": "pnpm -r build",
     "db:generate": "pnpm --filter @ks-game/db generate",
     "db:migrate": "pnpm --filter @ks-game/db migrate",
-    "db:studio": "pnpm --filter @ks-game/db studio"
+    "db:studio": "pnpm --filter @ks-game/db studio",
+    "db:init-sandbox": "cd packages/db && cross-env DATABASE_URL=file:./sandbox.db npx prisma db push --accept-data-loss"
   },
-  "keywords": ["telegram", "bot", "game"],
+  "keywords": [
+    "telegram",
+    "bot",
+    "game"
+  ],
   "author": "",
   "license": "MIT",
   "devDependencies": {
